@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>商品详情 | 潮玩手办商城</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Poppins', 'Roboto', sans-serif;
+        }
+
+        body {
+            background: #f5f7fb;
+            color: #1a1e2b;
+        }
+
+        /* ========== 统一顶部栏样式 ========== */
+.top-bar {
+    background: linear-gradient(135deg, #0b1120 0%, #19233c 100%);
+    color: white;
+    padding: 16px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    border-bottom: 3px solid #ffb347;
+}
+
+.logo-area {
+    flex: 1;
+    min-width: 180px;
+}
+.logo-area h1 {
+    font-size: 1.8rem;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, #FFD966, #FF8C42);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.logo-area p {
+    font-size: 0.75rem;
+    color: #a0b3d9;
+    margin-top: 4px;
+}
+
+.identity-card {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(8px);
+    padding: 10px 24px;
+    border-radius: 50px;
+    border-left: 3px solid #ffb347;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-align: center;
+    white-space: nowrap;
+}
+.identity-card span {
+    color: #FFD966;
+    margin-right: 8px;
+}
+
+.user-status {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50px;
+    padding: 8px 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    backdrop-filter: blur(4px);
+    min-width: 160px;
+    justify-content: center;
+}
+.user-status .greeting {
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+.user-status button {
+    background: #ff8c42;
+    border: none;
+    padding: 6px 16px;
+    border-radius: 40px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: 0.2s;
+}
+.user-status button:hover {
+    background: #e67e22;
+    transform: scale(1.02);
+}
+.user-status button.logout-btn {
+    background: #4a5568;
+}
+.user-status button.logout-btn:hover {
+    background: #e3342f;
+}
+.admin-badge {
+    background: #e67e22;
+    font-size: 0.7rem;
+    padding: 2px 10px;
+    border-radius: 20px;
+    margin-left: 8px;
+}
+
+@media (max-width: 800px) {
+    .top-bar {
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+    }
+    .identity-card {
+        white-space: normal;
+        width: 100%;
+    }
+    .user-status {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+        .logo-area h1 {
+            font-size: 1.7rem;
+            background: linear-gradient(135deg, #FFD966, #FF8C42);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .logo-area p {
+            font-size: 0.75rem;
+            color: #a0b3d9;
+        }
+
+        .identity-card {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(4px);
+            padding: 6px 18px;
+            border-radius: 60px;
+            border-left: 3px solid #ffb347;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .identity-card span {
+            color: #FFD966;
+            margin-right: 10px;
+        }
+
+        .user-status {
+            background: rgba(255,255,255,0.15);
+            border-radius: 40px;
+            padding: 6px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .user-status button {
+            background: #ff8c42;
+            border: none;
+            padding: 5px 14px;
+            border-radius: 30px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .main-nav {
+            background: white;
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            padding: 12px 5%;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border-bottom: 1px solid #eef2f6;
+            flex-wrap: wrap;
+        }
+        .main-nav a {
+            text-decoration: none;
+            color: #2c3e66;
+            font-weight: 600;
+            transition: 0.2s;
+            padding: 6px 0;
+            cursor: pointer;
+        }
+        .main-nav a:hover {
+            color: #ff8c42;
+            border-bottom: 2px solid #ff8c42;
+        }
+
+        .detail-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 24px;
+        }
+
+        .detail-card {
+            background: white;
+            border-radius: 40px;
+            overflow: hidden;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.1);
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .detail-img {
+            flex: 1;
+            min-width: 280px;
+            background: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            border-right: 1px solid #edf2f7;
+            min-height: 400px;
+        }
+        .detail-img img {
+            max-width: 100%;
+            max-height: 350px;
+            object-fit: contain;
+            border-radius: 20px;
+        }
+        .detail-img span {
+            font-size: 8rem;
+        }
+
+        .detail-info {
+            flex: 1.5;
+            padding: 40px 36px;
+        }
+
+        .detail-name {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .detail-price {
+            font-size: 2rem;
+            color: #e67e22;
+            font-weight: 800;
+            margin: 20px 0;
+        }
+
+        .detail-desc {
+            font-size: 1rem;
+            color: #4a5568;
+            line-height: 1.6;
+            margin: 20px 0;
+            padding: 16px 0;
+            border-top: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .detail-meta {
+            background: #f1f5f9;
+            padding: 12px 16px;
+            border-radius: 60px;
+            display: inline-block;
+            margin: 16px 0;
+            font-size: 0.85rem;
+        }
+
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 30px 0 20px;
+        }
+        .quantity-selector label {
+            font-weight: 600;
+        }
+        .quantity-selector input {
+            width: 80px;
+            padding: 10px;
+            font-size: 1rem;
+            text-align: center;
+            border: 1px solid #cbd5e0;
+            border-radius: 30px;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        .btn-add-cart, .btn-buy-now {
+            padding: 14px 32px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+        }
+        .btn-add-cart {
+            background: #19233c;
+            color: white;
+        }
+        .btn-add-cart:hover {
+            background: #ff8c42;
+        }
+        .btn-buy-now {
+            background: #e67e22;
+            color: white;
+        }
+        .btn-buy-now:hover {
+            background: #d35400;
+        }
+        .back-link {
+            margin-top: 30px;
+            display: inline-block;
+            color: #ff8c42;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        footer {
+            text-align: center;
+            padding: 28px;
+            background: #0b1120;
+            color: #9aa9c1;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 800px) {
+            .detail-img { min-height: 250px; }
+            .detail-img span { font-size: 4rem; }
+            .detail-info { padding: 24px; }
+            .detail-name { font-size: 1.6rem; }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            max-width: 400px;
+            width: 90%;
+            border-radius: 40px;
+            padding: 28px;
+            text-align: center;
+        }
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .modal-buttons button {
+            padding: 8px 24px;
+            border-radius: 40px;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-bar">
+    <div class="logo-area">
+        <h1>✨ 潮玩手办 ✨</h1>
+        <p>详情页 · 即刻拥有</p>
+    </div>
+    <div class="identity-card">
+        📌 <span>24网络二班</span> | 韦林焱 | 学号: 24215220202
+    </div>
+    <div class="user-status" id="userStatusArea"></div>
+</div>
+
+<div class="main-nav">
+    <a href="index.html">🏠 首页</a>
+    <a href="cart.html">🛒 购物车</a>
+    <a href="checkout.html">💰 订单结算</a>
+    <a href="profile.html">👤 个人中心</a>
+</div>
+
+<div class="detail-container" id="detailContainer">
+    <div style="text-align:center; padding:60px;">加载中...</div>
+</div>
+
+<footer>
+    © 2026 潮玩手办商城 | 24网络二班 韦林焱 24215220202 | 商品详情页
+</footer>
+
+<div id="loginModal" class="modal">
+    <div class="modal-content">
+        <h3>🔐 登录 / 注册</h3>
+        <input type="text" id="loginUsername" placeholder="用户名" style="width:100%; margin:8px 0; padding:10px; border-radius:40px; border:1px solid #ccc;">
+        <input type="password" id="loginPassword" placeholder="密码" style="width:100%; margin:8px 0; padding:10px; border-radius:40px; border:1px solid #ccc;">
+        <div style="font-size:0.8rem; margin:10px 0; color:#e67e22;">管理员: admin / admin</div>
+        <div class="modal-buttons">
+            <button id="closeLoginBtn">取消</button>
+            <button id="doLoginBtn">登录</button>
+            <button id="doRegisterBtn" style="background:#2c3e66; color:white;">注册</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==================== 用户系统 ====================
+    let currentUser = null;
+
+    function initUserDB() {
+        let users = localStorage.getItem('figure_users');
+        if (!users) {
+            const defaultUsers = [
+                { id: 'admin_1', username: 'admin', password: 'admin', isAdmin: true }
+            ];
+            localStorage.setItem('figure_users', JSON.stringify(defaultUsers));
+        }
+    }
+
+    function findUser(username, password) {
+        const users = JSON.parse(localStorage.getItem('figure_users') || '[]');
+        return users.find(u => u.username === username && u.password === password);
+    }
+
+    function registerUser(username, password) {
+        const users = JSON.parse(localStorage.getItem('figure_users') || '[]');
+        if (users.find(u => u.username === username)) return false;
+        const newUser = { id: 'user_' + Date.now(), username, password, isAdmin: false };
+        users.push(newUser);
+        localStorage.setItem('figure_users', JSON.stringify(users));
+        return newUser;
+    }
+
+    function saveCurrentUser(user) {
+        if (user) localStorage.setItem('figure_current_user', JSON.stringify({ id: user.id, username: user.username, isAdmin: user.isAdmin }));
+        else localStorage.removeItem('figure_current_user');
+    }
+
+    function loadCurrentUser() {
+        const stored = localStorage.getItem('figure_current_user');
+        if (stored) {
+            try {
+                const userData = JSON.parse(stored);
+                const users = JSON.parse(localStorage.getItem('figure_users') || '[]');
+                currentUser = users.find(u => u.id === userData.id) || null;
+            } catch(e) { currentUser = null; }
+        } else { currentUser = null; }
+        updateUI();
+    }
+
+    // 商品列表
+    let products = [];
+
+    function loadProducts() {
+        const stored = localStorage.getItem('figure_products');
+        if (!stored) {
+            const adminId = 'admin_1';
+            products = [
+                { id: "prod_1", name: "手办1 · 赛博忍龟", price: 269, desc: "赛博朋克限定涂装，关节可动配件丰富，极具未来感。", category: "热门", isImage: false, imageData: "🐢", userId: adminId, userName: "admin" },
+                { id: "prod_2", name: "手办2 · 暗夜星辰", price: 399, desc: "星辰魔法少女，透明特效件，限定底座，灯光特效。", category: "限定", isImage: false, imageData: "🌙", userId: adminId, userName: "admin" },
+                { id: "prod_3", name: "手办3 · 炽炎武士", price: 459, desc: "1/6比例合金武士刀，豪华版，铠甲可替换。", category: "热门", isImage: false, imageData: "⚔️", userId: adminId, userName: "admin" },
+                { id: "prod_4", name: "手办4 · 甜心喵喵", price: 179, desc: "治愈系萌喵潮玩，盲盒风格，隐藏款惊喜。", category: "新品", isImage: false, imageData: "🐱", userId: adminId, userName: "admin" }
+            ];
+            localStorage.setItem('figure_products', JSON.stringify(products));
+        } else {
+            products = JSON.parse(stored);
+        }
+    }
+
+    // 购物车操作
+    function getCart() { return JSON.parse(localStorage.getItem('cart_figure') || '[]'); }
+    function saveCart(cart) { localStorage.setItem('cart_figure', JSON.stringify(cart)); }
+
+    function addToCart(product, quantity) {
+        let cart = getCart();
+        const existingIndex = cart.findIndex(item => item.id === product.id);
+        if (existingIndex !== -1) {
+            cart[existingIndex].quantity += quantity;
+        } else {
+            cart.push({ 
+                id: product.id, 
+                name: product.name, 
+                price: product.price, 
+                quantity: quantity, 
+                imageEmoji: product.isImage ? '📷' : (product.imageData || '🎁'),
+                isImage: product.isImage,
+                imageData: product.isImage ? product.imageData : null
+            });
+        }
+        saveCart(cart);
+    }
+
+    // 获取URL参数
+    function getProductIdFromUrl() {
+        const params = new URLSearchParams(window.location.search);
+        return params.get('id');
+    }
+
+    // 渲染详情
+    function renderDetail() {
+        const container = document.getElementById('detailContainer');
+        const productId = getProductIdFromUrl();
+        if (!productId) {
+            container.innerHTML = `<div style="text-align:center; padding:60px;">❌ 未指定商品，<a href="index.html" style="color:#ff8c42;">返回首页</a></div>`;
+            return;
+        }
+        const product = products.find(p => p.id === productId);
+        if (!product) {
+            container.innerHTML = `<div style="text-align:center; padding:60px;">❌ 商品不存在，<a href="index.html" style="color:#ff8c42;">去逛逛</a></div>`;
+            return;
+        }
+
+        // 图片显示逻辑
+        let imageHtml = '';
+        if (product.isImage && product.imageData && product.imageData.startsWith('data:image')) {
+            imageHtml = `<img src="${product.imageData}" alt="${escapeHtml(product.name)}">`;
+        } else if (product.isImage && product.imageData) {
+            imageHtml = `<img src="${product.imageData}" alt="${escapeHtml(product.name)}">`;
+        } else {
+            imageHtml = `<span style="font-size:8rem;">${product.imageData || '🎁'}</span>`;
+        }
+
+        container.innerHTML = `
+            <div class="detail-card">
+                <div class="detail-img">
+                    ${imageHtml}
+                </div>
+                <div class="detail-info">
+                    <div class="detail-name">${escapeHtml(product.name)}</div>
+                    <div class="detail-price">¥${product.price}</div>
+                    <div class="detail-meta">
+                        👤 上传者：${escapeHtml(product.userName || '系统')} &nbsp;|&nbsp; 🏷️ ${product.category}
+                    </div>
+                    <div class="detail-desc">
+                        ${escapeHtml(product.desc)}
+                    </div>
+                    <div class="quantity-selector">
+                        <label>数量：</label>
+                        <input type="number" id="quantityInput" value="1" min="1" max="99">
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn-add-cart" id="addToCartBtn">🛒 加入购物车</button>
+                        <button class="btn-buy-now" id="buyNowBtn">⚡ 立即购买</button>
+                    </div>
+                    <a href="index.html" class="back-link">← 返回商城首页</a>
+                </div>
+            </div>
+        `;
+
+        document.getElementById('addToCartBtn').addEventListener('click', () => {
+            if (!currentUser) {
+                alert("请先登录");
+                document.getElementById('loginModal').style.display = 'flex';
+                return;
+            }
+            const qty = parseInt(document.getElementById('quantityInput').value) || 1;
+            addToCart(product, qty);
+            alert(`✅ 已添加 ${qty} 件「${product.name}」到购物车`);
+        });
+
+        document.getElementById('buyNowBtn').addEventListener('click', () => {
+            if (!currentUser) {
+                alert("请先登录");
+                document.getElementById('loginModal').style.display = 'flex';
+                return;
+            }
+            const qty = parseInt(document.getElementById('quantityInput').value) || 1;
+            addToCart(product, qty);
+            // 跳转到订单结算页面
+            window.location.href = 'checkout.html';
+        });
+    }
+
+    function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+    function updateUI() {
+        const area = document.getElementById('userStatusArea');
+        if (currentUser) {
+            const adminTag = currentUser.isAdmin ? '👑 管理员' : '';
+            area.innerHTML = `<span>👋 ${escapeHtml(currentUser.username)} ${adminTag}</span><button id="logoutBtn">退出</button>`;
+            document.getElementById('logoutBtn')?.addEventListener('click', () => {
+                currentUser = null;
+                saveCurrentUser(null);
+                updateUI();
+                alert("已退出登录");
+                renderDetail();
+            });
+        } else {
+            area.innerHTML = `<button id="showLoginBtn">🔑 登录/注册</button>`;
+            document.getElementById('showLoginBtn')?.addEventListener('click', () => {
+                document.getElementById('loginModal').style.display = 'flex';
+            });
+        }
+    }
+
+    // 登录注册逻辑
+    function bindLoginEvents() {
+        const modal = document.getElementById('loginModal');
+        document.getElementById('doLoginBtn')?.addEventListener('click', () => {
+            const uname = document.getElementById('loginUsername').value;
+            const pwd = document.getElementById('loginPassword').value;
+            const user = findUser(uname, pwd);
+            if (user) {
+                currentUser = user;
+                saveCurrentUser(user);
+                updateUI();
+                modal.style.display = 'none';
+                alert(`欢迎回来，${user.username}`);
+                renderDetail();
+            } else alert("用户名或密码错误");
+        });
+        document.getElementById('doRegisterBtn')?.addEventListener('click', () => {
+            const uname = document.getElementById('loginUsername').value;
+            const pwd = document.getElementById('loginPassword').value;
+            if (!uname || !pwd) { alert("请输入用户名/密码"); return; }
+            const newUser = registerUser(uname, pwd);
+            if (newUser) alert("注册成功，请登录");
+            else alert("用户名已存在");
+        });
+        document.getElementById('closeLoginBtn')?.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) modal.style.display = 'none';
+        });
+    }
+
+    // 初始化
+    initUserDB();
+    loadCurrentUser();
+    loadProducts();
+    renderDetail();
+    bindLoginEvents();
+</script>
+</body>
+</html>

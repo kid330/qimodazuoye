@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>订单结算 - 潮玩手办商城</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Poppins', sans-serif;
+        }
+
+        body {
+            background: #f5f7fb;
+            color: #1a1e2b;
+        }
+
+        /* ========== 统一顶部栏样式 ========== */
+.top-bar {
+    background: linear-gradient(135deg, #0b1120 0%, #19233c 100%);
+    color: white;
+    padding: 16px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    border-bottom: 3px solid #ffb347;
+}
+
+.logo-area {
+    flex: 1;
+    min-width: 180px;
+}
+.logo-area h1 {
+    font-size: 1.8rem;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, #FFD966, #FF8C42);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.logo-area p {
+    font-size: 0.75rem;
+    color: #a0b3d9;
+    margin-top: 4px;
+}
+
+.identity-card {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(8px);
+    padding: 10px 24px;
+    border-radius: 50px;
+    border-left: 3px solid #ffb347;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-align: center;
+    white-space: nowrap;
+}
+.identity-card span {
+    color: #FFD966;
+    margin-right: 8px;
+}
+
+.user-status {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50px;
+    padding: 8px 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    backdrop-filter: blur(4px);
+    min-width: 160px;
+    justify-content: center;
+}
+.user-status .greeting {
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+.user-status button {
+    background: #ff8c42;
+    border: none;
+    padding: 6px 16px;
+    border-radius: 40px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: 0.2s;
+}
+.user-status button:hover {
+    background: #e67e22;
+    transform: scale(1.02);
+}
+.user-status button.logout-btn {
+    background: #4a5568;
+}
+.user-status button.logout-btn:hover {
+    background: #e3342f;
+}
+.admin-badge {
+    background: #e67e22;
+    font-size: 0.7rem;
+    padding: 2px 10px;
+    border-radius: 20px;
+    margin-left: 8px;
+}
+
+@media (max-width: 800px) {
+    .top-bar {
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+    }
+    .identity-card {
+        white-space: normal;
+        width: 100%;
+    }
+    .user-status {
+        width: 100%;
+        justify-content: center;
+    }
+}
+        .logo-area h1 {
+            font-size: 1.7rem;
+            background: linear-gradient(135deg, #FFD966, #FF8C42);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo-area p {
+            font-size: 0.75rem;
+            color: #a0b3d9;
+        }
+
+        .identity-card {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(4px);
+            padding: 6px 18px;
+            border-radius: 60px;
+            border-left: 3px solid #ffb347;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .identity-card span {
+            color: #FFD966;
+            margin-right: 10px;
+        }
+
+        .user-status {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 40px;
+            padding: 6px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-status button {
+            background: #ff8c42;
+            border: none;
+            padding: 5px 14px;
+            border-radius: 30px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* ========== 统一导航栏 ========== */
+        .main-nav {
+            background: white;
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            padding: 12px 5%;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+            border-bottom: 1px solid #eef2f6;
+            flex-wrap: wrap;
+        }
+        .main-nav a {
+            text-decoration: none;
+            color: #2c3e66;
+            font-weight: 600;
+            transition: 0.2s;
+            padding: 6px 0;
+            cursor: pointer;
+        }
+        .main-nav a:hover {
+            color: #ff8c42;
+            border-bottom: 2px solid #ff8c42;
+        }
+
+        /* 结算页面主容器 */
+        .checkout-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 24px;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #a0aec0;
+            font-weight: 500;
+        }
+
+        .step.active {
+            color: #e67e22;
+        }
+
+        .step .step-num {
+            width: 36px;
+            height: 36px;
+            background: #edf2f7;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .step.active .step-num {
+            background: #e67e22;
+            color: white;
+        }
+
+        .step.completed .step-num {
+            background: #2ecc71;
+            color: white;
+        }
+
+        .step.completed {
+            color: #2ecc71;
+        }
+
+        /* 两栏布局 */
+        .order-layout {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 32px;
+        }
+
+        .order-left {
+            flex: 2;
+            min-width: 280px;
+        }
+
+        .order-right {
+            flex: 1.2;
+            min-width: 280px;
+        }
+
+        /* 卡片通用样式 */
+        .card {
+            background: white;
+            border-radius: 32px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 4px solid #ff8c42;
+            padding-left: 16px;
+        }
+
+        .address-form .form-row {
+            margin-bottom: 16px;
+        }
+
+        .address-form label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #2d3748;
+            font-size: 0.9rem;
+        }
+
+        .address-form input,
+        .address-form textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e2e8f0;
+            border-radius: 28px;
+            font-size: 0.95rem;
+            transition: 0.2s;
+        }
+
+        .address-form input:focus,
+        .address-form textarea:focus {
+            outline: none;
+            border-color: #ff8c42;
+            box-shadow: 0 0 0 2px rgba(255, 140, 66, 0.2);
+        }
+
+        .order-item {
+            display: flex;
+            gap: 16px;
+            padding: 16px 0;
+            border-bottom: 1px solid #edf2f7;
+        }
+
+        .order-item:last-child {
+            border-bottom: none;
+        }
+
+        .order-item-img {
+            font-size: 2.5rem;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .order-item-info {
+            flex: 1;
+        }
+
+        .order-item-name {
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .order-item-price {
+            color: #e67e22;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .order-item-quantity {
+            color: #718096;
+            font-size: 0.85rem;
+            margin-top: 4px;
+        }
+
+        .order-item-total {
+            font-weight: 700;
+            color: #1a202c;
+            min-width: 80px;
+            text-align: right;
+        }
+
+        .payment-options {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .payment-options label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 8px 16px;
+            background: #f8fafc;
+            border-radius: 40px;
+            transition: 0.2s;
+        }
+
+        .payment-options label:hover {
+            background: #fff0e6;
+        }
+
+        .total-detail {
+            margin: 16px 0;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            color: #4a5568;
+        }
+
+        .total-row.grand {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #e67e22;
+            border-top: 2px dashed #e2e8f0;
+            margin-top: 12px;
+            padding-top: 16px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: #e67e22;
+            border: none;
+            padding: 16px;
+            border-radius: 60px;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 16px;
+        }
+
+        .submit-btn:hover {
+            background: #d35400;
+            transform: translateY(-2px);
+        }
+
+        .back-cart {
+            display: inline-block;
+            margin-top: 16px;
+            color: #ff8c42;
+            text-decoration: none;
+            font-weight: 600;
+            text-align: center;
+            width: 100%;
+        }
+
+        /* 支付成功界面 */
+        .success-card {
+            text-align: center;
+        }
+
+        .success-icon {
+            font-size: 5rem;
+            margin-bottom: 16px;
+        }
+
+        .checkout-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #2c3e66;
+            margin-bottom: 12px;
+        }
+
+        .order-info {
+            background: #f8fafc;
+            border-radius: 28px;
+            padding: 24px;
+            margin: 28px 0;
+            text-align: left;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e2e8f0;
+            flex-wrap: wrap;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .info-value {
+            color: #1a202c;
+            font-weight: 500;
+        }
+
+        .amount-large {
+            font-size: 1.6rem;
+            color: #e67e22;
+            font-weight: 800;
+        }
+
+        .pay-btn {
+            background: #e67e22;
+            border: none;
+            padding: 16px 48px;
+            border-radius: 60px;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.2s;
+            margin: 16px 8px 8px;
+        }
+
+        .home-btn {
+            background: #2c3e66;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 60px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 0 8px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        footer {
+            text-align: center;
+            padding: 28px;
+            background: #0b1120;
+            color: #9aa9c1;
+            margin-top: 40px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 400px;
+            width: 90%;
+            border-radius: 40px;
+            padding: 28px;
+            text-align: center;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 800px) {
+            .order-layout {
+                flex-direction: column;
+            }
+            .step-indicator {
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-bar">
+    <div class="logo-area">
+        <h1>✨ 潮玩手办 ✨</h1>
+        <p>订单结算 · 安全支付</p>
+    </div>
+    <div class="identity-card">
+        📌 <span>24网络二班</span> | 韦林焱 | 学号: 24215220202
+    </div>
+    <div class="user-status" id="userStatusArea"></div>
+</div>
+
+<!-- ========== 统一导航栏 - 包含订单结算链接 ========== -->
+<div class="main-nav">
+    <a href="index.html">🏠 首页</a>
+    <a href="cart.html">🛒 购物车</a>
+    <a href="checkout.html">💰 订单结算</a>
+    <a href="profile.html">👤 个人中心</a>
+</div>
+
+<div class="checkout-container" id="checkoutContainer">
+    <!-- 动态内容 -->
+</div>
+
+<footer>
+    © 2026 潮玩手办商城 | 24网络二班 韦林焱 24215220202 | 结算页面
+</footer>
+
+<!-- 登录模态框 -->
+<div id="loginModal" class="modal">
+    <div class="modal-content">
+        <h3>🔐 登录 / 注册</h3>
+        <input type="text" id="loginUsername" placeholder="用户名" style="width:100%; margin:8px 0; padding:10px; border-radius:40px; border:1px solid #ccc;">
+        <input type="password" id="loginPassword" placeholder="密码" style="width:100%; margin:8px 0; padding:10px; border-radius:40px; border:1px solid #ccc;">
+        <div style="font-size:0.8rem; margin:10px 0; color:#e67e22;">管理员: admin / admin</div>
+        <div class="modal-buttons">
+            <button id="closeLoginBtn">取消</button>
+            <button id="doLoginBtn">登录</button>
+            <button id="doRegisterBtn" style="background:#2c3e66; color:white;">注册</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==================== 用户系统 ====================
+    let currentUser = null;
+
+    function initUserDB() {
+        let users = localStorage.getItem('figure_users');
+        if (!users) {
+            const defaultUsers = [
+                { id: 'admin_1', username: 'admin', password: 'admin', isAdmin: true }
+            ];
+            localStorage.setItem('figure_users', JSON.stringify(defaultUsers));
+        }
+    }
+
+    function findUser(username, password) {
+        const users = JSON.parse(localStorage.getItem('figure_users') || '[]');
+        return users.find(u => u.username === username && u.password === password);
+    }
+
+    function registerUser(username, password) {
+        const users = JSON.parse(localStorage.getItem('figure_users') || '[]');
+        if (users.find(u => u.username === username)) return false;
+        const newUser = { id: 'user_' + Date.now(), username, password, isAdmin: false };
+        users.push(newUser);
+        localStorage.setItem('figure_users', JSON.stringify(users));
+        return newUser;
+    }
+
+    function saveCurrentUser(user) {
+        if (user) localStorage.setItem('figure_current_user', JSON.stringify({ id: user.id, username: user.username, isAdmin: user.isAdmin }));
+        else localStorage.removeItem('figure_current_user');
+    }
+
+    function loadCurrentUser() {
+        const stored = localStorage.getItem('figure_current_user');
+        if (stored) {
+            try {
+                const userData = JSON.parse(stored);
+                const users = JSON.parse(localStorage.getItem('figure_users') || '[]');
+                currentUser = users.find(u => u.id === userData.id) || null;
+            } catch (e) { currentUser = null; }
+        } else { currentUser = null; }
+        updateUI();
+    }
+
+    // 购物车操作
+    function getCart() {
+        return JSON.parse(localStorage.getItem('cart_figure') || '[]');
+    }
+
+    function clearCart() {
+        localStorage.setItem('cart_figure', '[]');
+    }
+
+    // 订单操作
+    function saveOrder(order) {
+        let orders = JSON.parse(localStorage.getItem('figure_orders') || '[]');
+        orders.unshift(order);
+        localStorage.setItem('figure_orders', JSON.stringify(orders));
+    }
+
+    function updateOrderToPaid(orderId) {
+        let orders = JSON.parse(localStorage.getItem('figure_orders') || '[]');
+        const index = orders.findIndex(o => o.orderId === orderId);
+        if (index !== -1) {
+            orders[index].status = '已支付';
+            orders[index].orderStatus = 'paid';
+            orders[index].payTime = new Date().toLocaleString();
+            localStorage.setItem('figure_orders', JSON.stringify(orders));
+            return true;
+        }
+        return false;
+    }
+
+    function getOrderById(orderId) {
+        const orders = JSON.parse(localStorage.getItem('figure_orders') || '[]');
+        return orders.find(o => o.orderId === orderId);
+    }
+
+    // ==================== 页面状态管理 ====================
+    let currentOrderId = null;
+
+    // 渲染结算表单（提交订单阶段）
+    function renderOrderForm() {
+        const cart = getCart();
+        if (!cart || cart.length === 0) {
+            document.getElementById('checkoutContainer').innerHTML = `
+                <div class="card" style="text-align:center; padding:60px;">
+                    <div style="font-size:4rem;">🛒</div>
+                    <h3>购物车是空的</h3>
+                    <p>请先添加商品再到此处结算</p>
+                    <a href="index.html" style="display:inline-block; margin-top:20px; background:#ff8c42; padding:12px 28px; border-radius:40px; color:white; text-decoration:none;">去首页选购</a>
+                </div>
+            `;
+            return false;
+        }
+
+        let subtotal = 0;
+        cart.forEach(item => { subtotal += item.price * item.quantity; });
+        const total = subtotal;
+
+        let itemsHtml = '';
+        cart.forEach(item => {
+            const itemTotal = item.price * item.quantity;
+            itemsHtml += `
+                <div class="order-item">
+                    <div class="order-item-img">${escapeHtml(item.imageEmoji || '🎁')}</div>
+                    <div class="order-item-info">
+                        <div class="order-item-name">${escapeHtml(item.name)}</div>
+                        <div class="order-item-price">¥${item.price}</div>
+                        <div class="order-item-quantity">数量: ${item.quantity}</div>
+                    </div>
+                    <div class="order-item-total">¥${itemTotal.toFixed(2)}</div>
+                </div>
+            `;
+        });
+
+        const formHtml = `
+            <div class="step-indicator">
+                <div class="step active"><span class="step-num">1</span> 确认订单</div>
+                <div class="step"><span class="step-num">2</span> 在线支付</div>
+                <div class="step"><span class="step-num">3</span> 完成</div>
+            </div>
+            <div class="order-layout">
+                <div class="order-left">
+                    <div class="card">
+                        <div class="section-title">📍 收货地址</div>
+                        <form id="addressForm" class="address-form">
+                            <div class="form-row">
+                                <label>收货人姓名 *</label>
+                                <input type="text" id="receiverName" placeholder="请输入真实姓名" value="${escapeHtml(currentUser?.username || '')}">
+                            </div>
+                            <div class="form-row">
+                                <label>手机号码 *</label>
+                                <input type="tel" id="receiverPhone" placeholder="11位手机号">
+                            </div>
+                            <div class="form-row">
+                                <label>详细地址 *</label>
+                                <textarea id="receiverAddress" rows="2" placeholder="省/市/区 + 详细街道"></textarea>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="section-title">🛍️ 订单商品</div>
+                        ${itemsHtml}
+                    </div>
+
+                    <div class="card">
+                        <div class="section-title">💳 支付方式</div>
+                        <div class="payment-options">
+                            <label><input type="radio" name="paymentMethod" value="微信支付" checked> 微信支付</label>
+                            <label><input type="radio" name="paymentMethod" value="支付宝"> 支付宝</label>
+                            <label><input type="radio" name="paymentMethod" value="银行卡"> 银行卡</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="order-right">
+                    <div class="card">
+                        <div class="section-title">💰 订单汇总</div>
+                        <div class="total-detail">
+                            <div class="total-row">商品总金额 <span>¥${subtotal.toFixed(2)}</span></div>
+                            <div class="total-row">运费 <span>¥0.00 (包邮)</span></div>
+                            <div class="total-row grand">实付金额 <span>¥${total.toFixed(2)}</span></div>
+                        </div>
+                        <button class="submit-btn" id="submitOrderBtn">📦 提交订单并支付</button>
+                        <a href="cart.html" class="back-cart">← 返回购物车修改</a>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        document.getElementById('checkoutContainer').innerHTML = formHtml;
+        document.getElementById('submitOrderBtn')?.addEventListener('click', () => submitAndPay());
+        return true;
+    }
+
+    function submitAndPay() {
+        if (!currentUser) {
+            alert("请先登录后再结算");
+            document.getElementById('loginModal').style.display = 'flex';
+            return;
+        }
+
+        const receiverName = document.getElementById('receiverName')?.value.trim();
+        const receiverPhone = document.getElementById('receiverPhone')?.value.trim();
+        const receiverAddress = document.getElementById('receiverAddress')?.value.trim();
+
+        if (!receiverName || !receiverPhone || !receiverAddress) {
+            alert("请完整填写收货地址信息");
+            return;
+        }
+
+        if (!/^1[3-9]\d{9}$/.test(receiverPhone) && !/^\d{7,12}$/.test(receiverPhone)) {
+            alert("请输入正确的手机号码");
+            return;
+        }
+
+        const cart = getCart();
+        if (cart.length === 0) {
+            alert("购物车为空，无法提交订单");
+            return;
+        }
+
+        const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value || '微信支付';
+        let subtotal = 0;
+        cart.forEach(item => { subtotal += item.price * item.quantity; });
+        const totalAmount = subtotal;
+
+        const orderId = 'ORD' + Date.now() + Math.floor(Math.random() * 10000);
+        const newOrder = {
+            orderId: orderId,
+            userId: currentUser.id,
+            userName: currentUser.username,
+            items: cart.map(item => ({ ...item })),
+            address: {
+                name: receiverName,
+                phone: receiverPhone,
+                address: receiverAddress
+            },
+            paymentMethod: paymentMethod,
+            totalAmount: totalAmount,
+            status: '待付款',
+            orderStatus: 'pending',
+            createTime: new Date().toLocaleString()
+        };
+
+        saveOrder(newOrder);
+        clearCart();
+        currentOrderId = orderId;
+        renderPaymentConfirm(orderId);
+    }
+
+    function renderPaymentConfirm(orderId) {
+        const order = getOrderById(orderId);
+        if (!order) {
+            document.getElementById('checkoutContainer').innerHTML = `<div class="card" style="text-align:center; padding:40px;">订单不存在，请返回首页</div>`;
+            return;
+        }
+
+        const itemsHtml = order.items.map(item => `<div>${escapeHtml(item.name)} x ${item.quantity}  ¥${(item.price * item.quantity).toFixed(2)}</div>`).join('');
+
+        const confirmHtml = `
+            <div class="step-indicator">
+                <div class="step completed"><span class="step-num">✓</span> 确认订单</div>
+                <div class="step active"><span class="step-num">2</span> 在线支付</div>
+                <div class="step"><span class="step-num">3</span> 完成</div>
+            </div>
+            <div class="card success-card">
+                <div class="success-icon">💰</div>
+                <div class="checkout-title">待支付订单</div>
+                <div class="order-info">
+                    <div class="info-row"><span class="info-label">订单号</span><span class="info-value">${escapeHtml(order.orderId)}</span></div>
+                    <div class="info-row"><span class="info-label">下单时间</span><span class="info-value">${escapeHtml(order.createTime)}</span></div>
+                    <div class="info-row"><span class="info-label">收货信息</span><span class="info-value">${escapeHtml(order.address.name)} ${escapeHtml(order.address.phone)}<br>${escapeHtml(order.address.address)}</span></div>
+                    <div class="info-row"><span class="info-label">商品清单</span><span class="info-value">${itemsHtml}</span></div>
+                    <div class="info-row"><span class="info-label">支付方式</span><span class="info-value">${escapeHtml(order.paymentMethod)}</span></div>
+                    <div class="info-row"><span class="info-label">订单状态</span><span class="info-value">⏳ 待付款</span></div>
+                    <div class="info-row"><span class="info-label">应付总额</span><span class="info-value amount-large">¥${order.totalAmount.toFixed(2)}</span></div>
+                </div>
+                <button class="pay-btn" id="confirmPayBtn">💳 确认支付 ¥${order.totalAmount.toFixed(2)}</button>
+                <div style="margin-top: 20px;">
+                    <a href="index.html" class="home-btn" style="background:#718096;">返回首页</a>
+                </div>
+            </div>
+        `;
+
+        document.getElementById('checkoutContainer').innerHTML = confirmHtml;
+        document.getElementById('confirmPayBtn')?.addEventListener('click', () => {
+            if (confirm(`确认支付 ¥${order.totalAmount.toFixed(2)} 吗？`)) {
+                const success = updateOrderToPaid(order.orderId);
+                if (success) {
+                    renderPaymentSuccess(order.orderId);
+                } else {
+                    alert("支付失败，请稍后重试");
+                }
+            }
+        });
+    }
+
+    function renderPaymentSuccess(orderId) {
+        const order = getOrderById(orderId);
+        if (!order) {
+            document.getElementById('checkoutContainer').innerHTML = `<div class="card" style="text-align:center;">支付成功，但订单信息缺失</div>`;
+            return;
+        }
+
+        const itemsHtml = order.items.map(item => `<div>${escapeHtml(item.name)} x ${item.quantity}  ¥${(item.price * item.quantity).toFixed(2)}</div>`).join('');
+
+        const successHtml = `
+            <div class="step-indicator">
+                <div class="step completed"><span class="step-num">✓</span> 确认订单</div>
+                <div class="step completed"><span class="step-num">✓</span> 在线支付</div>
+                <div class="step completed"><span class="step-num">✓</span> 完成</div>
+            </div>
+            <div class="card success-card">
+                <div class="success-icon">✅</div>
+                <div class="checkout-title">支付成功！</div>
+                <div class="order-info">
+                    <div class="info-row"><span class="info-label">订单号</span><span class="info-value">${escapeHtml(order.orderId)}</span></div>
+                    <div class="info-row"><span class="info-label">支付时间</span><span class="info-value">${escapeHtml(order.payTime || new Date().toLocaleString())}</span></div>
+                    <div class="info-row"><span class="info-label">收货信息</span><span class="info-value">${escapeHtml(order.address.name)} ${escapeHtml(order.address.phone)}<br>${escapeHtml(order.address.address)}</span></div>
+                    <div class="info-row"><span class="info-label">商品清单</span><span class="info-value">${itemsHtml}</span></div>
+                    <div class="info-row"><span class="info-label">支付方式</span><span class="info-value">${escapeHtml(order.paymentMethod)}</span></div>
+                    <div class="info-row"><span class="info-label">实付金额</span><span class="info-value amount-large">¥${order.totalAmount.toFixed(2)}</span></div>
+                </div>
+                <div style="margin-top: 20px;">
+                    <a href="index.html" class="home-btn">继续逛逛</a>
+                    <a href="profile.html" class="home-btn" style="background:#4a5568;">查看我的订单</a>
+                </div>
+            </div>
+        `;
+
+        document.getElementById('checkoutContainer').innerHTML = successHtml;
+    }
+
+    function renderCheckout() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const orderIdParam = urlParams.get('orderId');
+        
+        if (orderIdParam) {
+            const order = getOrderById(orderIdParam);
+            if (order) {
+                if (order.status === '已支付') {
+                    renderPaymentSuccess(orderIdParam);
+                } else {
+                    renderPaymentConfirm(orderIdParam);
+                }
+                return;
+            }
+        }
+        renderOrderForm();
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function (m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function updateUI() {
+        const area = document.getElementById('userStatusArea');
+        if (currentUser) {
+            const adminTag = currentUser.isAdmin ? '👑 管理员' : '';
+            area.innerHTML = `<span>👋 ${escapeHtml(currentUser.username)} ${adminTag}</span><button id="logoutBtn">退出</button>`;
+            document.getElementById('logoutBtn')?.addEventListener('click', () => {
+                currentUser = null;
+                saveCurrentUser(null);
+                updateUI();
+                renderCheckout();
+                alert("已退出登录");
+            });
+        } else {
+            area.innerHTML = `<button id="showLoginBtn">🔑 登录/注册</button>`;
+            document.getElementById('showLoginBtn')?.addEventListener('click', () => {
+                document.getElementById('loginModal').style.display = 'flex';
+            });
+        }
+    }
+
+    function bindLoginEvents() {
+        const modal = document.getElementById('loginModal');
+        document.getElementById('doLoginBtn')?.addEventListener('click', () => {
+            const uname = document.getElementById('loginUsername').value;
+            const pwd = document.getElementById('loginPassword').value;
+            const user = findUser(uname, pwd);
+            if (user) {
+                currentUser = user;
+                saveCurrentUser(user);
+                updateUI();
+                modal.style.display = 'none';
+                alert(`欢迎回来，${user.username}`);
+                renderCheckout();
+            } else alert("用户名或密码错误");
+        });
+        document.getElementById('doRegisterBtn')?.addEventListener('click', () => {
+            const uname = document.getElementById('loginUsername').value;
+            const pwd = document.getElementById('loginPassword').value;
+            if (!uname || !pwd) { alert("请输入用户名/密码"); return; }
+            const newUser = registerUser(uname, pwd);
+            if (newUser) alert("注册成功，请登录");
+            else alert("用户名已存在");
+        });
+        document.getElementById('closeLoginBtn')?.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) modal.style.display = 'none';
+        });
+    }
+
+    initUserDB();
+    loadCurrentUser();
+    bindLoginEvents();
+    renderCheckout();
+</script>
+</body>
+</html>
